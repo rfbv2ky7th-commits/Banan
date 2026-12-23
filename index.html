@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+<title>Банан -ам-ам-ам</title>
+<style>
+:root{--bg:#0b1021;--card:#151d38;--cyan:#00e5ff;--purp:#b347ff;--gold:#ffd700;--green:#00e676;--red:#ff3d71;--muted:#8f9bb3}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background:radial-gradient(circle at top right,#1b2856,#0b1021 60%,#070a14);color:#fff;min-height:100vh;padding-bottom:85px;overflow-x:hidden}
+#auth-screen{position:fixed;inset:0;background:radial-gradient(circle,#1e2b5e,#090d1c);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center}
+.auth-box{background:rgba(21,29,56,.95);border:2px solid var(--cyan);border-radius:24px;padding:28px 20px;max-width:360px;width:100%;box-shadow:0 0 35px rgba(0,229,255,.25)}
+.google-btn{margin-top:20px;width:100%;padding:14px;border:none;border-radius:14px;background:#fff;color:#111;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+header{position:sticky;top:0;z-index:100;background:rgba(11,16,33,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(0,229,255,.2);padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.profile-chip{display:flex;align-items:center;gap:8px;background:var(--card);padding:5px 10px;border-radius:50px;border:1px solid rgba(255,255,255,.1);max-width:48%}
+.profile-chip.premium-frame{border:2px solid var(--gold);box-shadow:0 0 12px rgba(255,215,0,.45);background:linear-gradient(135deg,#2b2208,#151d38)}
+.avatar{width:30px;height:30px;border-radius:50%;background:var(--purp);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.user-info{overflow:hidden}.user-name{font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.badges-row{font-size:11px}
+.balance-box{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.bal-pill{background:linear-gradient(90deg,#1b2856,#281b56);border:1px solid var(--cyan);padding:4px 10px;border-radius:12px;font-size:13px;font-weight:800;color:var(--cyan)}
+.gold-pill{font-size:11px;color:var(--gold);font-weight:700}
+.tab-content{display:none;padding:14px;max-width:600px;margin:0 auto}.tab-content.active{display:block}
+h2{font-size:18px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.upgrader-arena{background:linear-gradient(180deg,#131b36,#0d1326);border:1px solid rgba(0,229,255,.25);border-radius:20px;padding:16px}
+.wheel-wrapper{position:relative;width:200px;height:200px;margin:8px auto 16px;display:flex;align-items:center;justify-content:center}
+.wheel-pointer{position:absolute;top:-12px;left:50%;transform:translateX(-50%);border-left:12px solid transparent;border-right:12px solid transparent;border-top:20px solid var(--gold);z-index:10}
+.wheel-circle{width:100%;height:100%;border-radius:50%;background:conic-gradient(var(--cyan) 0% 50%,#1c2547 50% 100%);display:flex;align-items:center;justify-content:center;transition:transform 3.2s cubic-bezier(.12,.85,.15,1)}
+.wheel-inner{width:148px;height:148px;border-radius:50%;background:#0f162e;border:3px solid #263366;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:2}
+.chance-text{font-size:26px;font-weight:900;color:var(--cyan)}.luck-bonus-tag{font-size:11px;color:var(--green);font-weight:700}
+.slots-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.upg-slot{background:#192347;border:1px dashed rgba(255,255,255,.25);border-radius:14px;padding:10px 6px;text-align:center;min-height:100px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.bet-slider-box{background:#141c38;padding:10px 12px;border-radius:12px;margin-bottom:12px}
+.bet-slider-box input{width:100%;accent-color:var(--cyan);margin-top:6px}
+.action-btn{width:100%;padding:14px;border:none;border-radius:14px;font-size:16px;font-weight:800;text-transform:uppercase;cursor:pointer;background:linear-gradient(90deg,#00c6ff,#0072ff);color:#fff}
+.action-btn:disabled{opacity:.45}
+.vertical-scroll-list{max-height:68vh;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-right:4px}
+.card-item{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:12px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.card-left{display:flex;align-items:center;gap:10px}
+.item-icon{font-size:32px;width:48px;height:48px;background:rgba(255,255,255,.05);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.buy-btn{background:linear-gradient(135deg,#00e676,#00b248);color:#051b0e;border:none;padding:9px 12px;border-radius:12px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap}
+.buy-btn.gold-style{background:linear-gradient(135deg,#ffd700,#ff9800);color:#1f1400}
+.buy-btn:disabled{background:#2a3459;color:var(--muted)}
+#case-modal{position:fixed;inset:0;background:rgba(7,10,20,.95);z-index:500;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+.roulette-window{position:relative;width:100%;max-width:500px;height:130px;background:#101730;border:2px solid var(--gold);border-radius:16px;overflow:hidden;margin:16px 0}
+.roulette-line{position:absolute;top:0;bottom:0;left:50%;width:3px;background:var(--gold);z-index:10}
+.roulette-track{display:flex;height:100%;align-items:center;will-change:transform}
+.roulette-card{width:110px;height:110px;margin:0 4px;flex-shrink:0;background:#1b254a;border-radius:12px;border-bottom:4px solid var(--cyan);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.roulette-card.rare{border-bottom-color:var(--gold);background:#2c2410}
+.pass-banner{background:linear-gradient(135deg,#ff8f00,#ff3d00,#aa00ff);border-radius:18px;padding:14px;margin-bottom:12px}
+.pass-horizontal-scroll{display:flex;overflow-x:auto;gap:10px;padding:8px 4px 16px}
+.pass-step-col{min-width:116px;background:var(--card);border-radius:14px;padding:10px 8px;border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px;text-align:center;flex-shrink:0}
+.pass-step-col.unlocked{border-color:var(--green);background:#14292e}
+.pass-reward-box{background:rgba(0,0,0,.3);border-radius:10px;padding:8px 4px;font-size:12px}
+.pass-reward-box.paid-track{border:1px solid rgba(255,215,0,.4);background:rgba(255,215,0,.08)}
+.inv-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.inv-card{background:var(--card);border-radius:14px;padding:12px;text-align:center;border:1px solid rgba(255,255,255,.08)}
+.sell-btn{margin-top:8px;width:100%;padding:7px;border-radius:8px;background:rgba(255,61,113,.2);color:#ff7597;border:1px solid var(--red);font-size:11px;font-weight:700;cursor:pointer}
+nav.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(11,16,33,.96);border-top:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-around;padding:8px 4px 14px;z-index:200}
+.nav-btn{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;cursor:pointer}
+.nav-btn.active{color:var(--cyan)}.nav-btn span.ico{font-size:20px}
+#toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:#1e294d;border:1px solid var(--cyan);color:#fff;padding:10px 16px;border-radius:12px;font-size:13px;font-weight:700;z-index:1000;display:none;text-align:center}
+</style>
+</head>
+<body>
+<div id="toast"></div>
+<div id="auth-screen">
+  <div class="auth-box">
+    <div style="font-size:54px;margin-bottom:8px">🍌</div>
+    <h1 style="font-size:23px;margin-bottom:8px">Банан -ам-ам-ам</h1>
+    <p style="color:var(--muted);font-size:14px">Подтверди свой Google-аккаунт, чтобы сохранять Амы, открывать кейсы и крутить апгрейдер!</p>
+    <button class="google-btn" id="btn-google-login">🔐 Войти через Google</button>
+    <p id="auth-status" style="margin-top:12px;font-size:12px;color:var(--cyan)"></p>
+  </div>
+</div>
+<header>
+  <div class="profile-chip" id="profile-chip">
+    <div class="avatar" id="user-avatar">🍌</div>
+    <div class="user-info"><div class="user-name" id="user-name">Игрок</div><div class="badges-row" id="user-badges">Новичок</div></div>
+  </div>
+  <div class="balance-box">
+    <div class="bal-pill">🍌 <span id="bal-am">10</span> Амов</div>
+    <div class="gold-pill">🪙 <span id="bal-gold">0</span> Голды | 🏆 <span id="wins-count">0</span> побед</div>
+  </div>
+</header>
+<section id="tab-upgrader" class="tab-content active">
+  <h2><span>⚡ Апгрейдер</span><span style="font-size:12px;color:var(--muted)">Без вывода</span></h2>
+  <div class="upgrader-arena">
+    <div class="wheel-wrapper">
+      <div class="wheel-pointer"></div>
+      <div class="wheel-circle" id="upg-wheel">
+        <div class="wheel-inner">
+          <div class="chance-text" id="upg-chance-display">5%</div>
+          <div style="font-size:11px;color:var(--muted)">ШАНС АПГРЕЙДА</div>
+          <div class="luck-bonus-tag" id="upg-luck-tag"></div>
+        </div>
+      </div>
+    </div>
+    <div class="slots-row">
+      <div class="upg-slot" onclick="cycleSourceItem()">
+        <div style="font-size:28px" id="left-icon">🍌</div>
+        <div style="font-size:12px;font-weight:700;margin-top:4px" id="left-title">Ставка Амами</div>
+        <div style="font-size:11px;color:var(--cyan)" id="left-val">10 Амов</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">(Нажми для смены)</div>
+      </div>
+      <div class="upg-slot" onclick="cycleTargetItem()">
+        <div style="font-size:28px" id="right-icon">🍬</div>
+        <div style="font-size:12px;font-weight:700;margin-top:4px" id="right-title">Конфета</div>
+        <div style="font-size:11px;color:var(--gold)" id="right-val">200 Амов</div>
+        <div style="font-size:10px;color:var(--muted);margin-top:4px">(Выбрать цель ↻)</div>
+      </div>
+    </div>
+    <div class="bet-slider-box" id="am-bet-control">
+      <div style="display:flex;justify-content:space-between;font-size:12px"><span>Сумма ставки Амами:</span><strong style="color:var(--cyan)"><span id="bet-slider-val">10</span> Амов</strong></div>
+      <input type="range" id="bet-slider" min="5" max="1000" step="5" value="10" oninput="updateBetSlider(this.value)">
+    </div>
+    <button class="action-btn" id="btn-upgrade" onclick="startUpgrade()">УЛУЧШИТЬ</button>
+  </div>
+</section>
+<section id="tab-cases" class="tab-content">
+  <h2><span>📦 Каталог кейсов</span><span style="font-size:12px;color:var(--muted)">Листай вниз ↕</span></h2>
+  <div class="vertical-scroll-list" id="cases-list"></div>
+</section>
+<section id="tab-shop" class="tab-content">
+  <h2><span>🛒 Магазин за Амы</span><span id="discount-badge" style="font-size:12px;color:var(--green)"></span></h2>
+  <div class="vertical-scroll-list" id="shop-list"></div>
+</section>
+<section id="tab-inv" class="tab-content">
+  <h2><span>🎒 Инвентарь</span><span style="font-size:11px;color:var(--red)">Комиссия продажи 35%</span></h2>
+  <div class="inv-grid" id="inv-grid"></div>
+</section>
+<section id="tab-pass" class="tab-content">
+  <div id="pass-active-container">
+    <div class="pass-banner">
+      <div style="display:flex;justify-content:space-between;align-items:center"><strong style="font-size:16px">☀️ ЛЕТНИЙ ПАСС (30 этапов)</strong><span style="font-size:11px;background:rgba(0,0,0,.4);padding:4px 8px;border-radius:8px" id="summer-timer">До конца лета...</span></div>
+      <p style="font-size:12px;margin-top:6px">1 этап = 20 побед в апгрейдере. Твои победы: <strong id="pass-wins-info">0</strong></p>
+      <button class="buy-btn gold-style" id="btn-buy-pass" style="margin-top:10px;width:100%" onclick="buyPaidPass()">👑 Купить Платный Пасс за 3000 Амов (открывает по 2 окна!)</button>
+    </div>
+    <p style="font-size:12px;color:var(--muted);margin-bottom:6px">Листай этапы вправо и влево ↔</p>
+    <div class="pass-horizontal-scroll" id="pass-track"></div>
+  </div>
+  <div id="pass-ended-msg" style="display:none;text-align:center;padding:40px 20px"><div style="font-size:48px">🍂</div><h3>Лето закончилось!</h3><p style="color:var(--muted);font-size:14px;margin-top:6px">Летний пропуск завершён и убран из игры.</p></div>
+</section>
+<div id="case-modal">
+  <h3 id="modal-case-title" style="color:var(--gold);font-size:20px">Открытие кейса...</h3>
+  <div class="roulette-window"><div class="roulette-line"></div><div class="roulette-track" id="roulette-track"></div></div>
+  <div id="case-result-box" style="text-align:center;min-height:60px"></div>
+  <button class="action-btn" id="btn-close-case" style="max-width:240px;margin-top:12px;display:none" onclick="closeCaseModal()">ЗАБРАТЬ</button>
+</div>
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('upgrader',this)"><span class="ico">⚡</span>Апгрейд</button>
+  <button class="nav-btn" onclick="switchTab('cases',this)"><span class="ico">📦</span>Кейсы</button>
+  <button class="nav-btn" onclick="switchTab('shop',this)"><span class="ico">🛒</span>Магазин</button>
+  <button class="nav-btn" onclick="switchTab('inv',this)"><span class="ico">🎒</span>Инвентарь</button>
+  <button class="nav-btn" onclick="switchTab('pass',this)"><span class="ico">☀️</span>Пасс</button>
+</nav>
+<script type="module">
+import{initializeApp}from"https://gstatic.com";
+import{getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged}from"https://gstatic.com";
+import{getDatabase,ref,set,get}from"https://gstatic.com";
+const firebaseConfig={
+apiKey:"ВСТАВЬ_СЮДА_API_KEY",
+authDomain:"ВСТАВЬ_СЮДА_AUTH_DOMAIN",
+databaseURL:"ВСТАВЬ_СЮДА_ССЫЛКУ_НА_REALTIME_DATABASE",
+projectId:"ВСТАВЬ_СЮДА_PROJECT_ID",
+storageBucket:"ВСТАВЬ_СЮДА_STORAGE_BUCKET",
+messagingSenderId:"ВСТАВЬ_СЮДА_SENDER_ID",
+appId:"ВСТАВЬ_СЮДА_APP_ID"
+};
+let db=null,currentUser=null;
+const isConfigured=!firebaseConfig.apiKey.includes("ВСТАВЬ_СЮДА");
+if(isConfigured){
+const app=initializeApp(firebaseConfig),auth=getAuth(app);db=getDatabase(app);
+const provider=new GoogleAuthProvider();
+document.getElementById("btn-google-login").onclick=async()=>{
+try{document.getElementById("auth-status").innerText="Открываем окно Google...";await signInWithPopup(auth,provider);}
+catch(e){document.getElementById("auth-status").innerText="Ошибка: "+e.message;}
+};
+onAuthStateChanged(auth,async(user)=>{
+if(user){
+currentUser=user;document.getElementById("auth-screen").style.display="none";
+document.getElementById("user-name").innerText=user.displayName||"Игрок";
+if(user.photoURL)document.getElementById("user-avatar").innerHTML=`<img src="${user.photoURL}" alt="">`;
+await loadPlayerData(user.uid);
+}
+});
+}else{
+document.getElementById("auth-status").innerText="⚠️ Ключи Firebase пока не вписаны (локальное сохранение).";
+document.getElementById("btn-google-login").onclick=()=>{document.getElementById("auth-screen").style.display="none";loadLocalFallback();};
+}
+window.savePlayerData=async function(){
+if(isConfigured&&db&&currentUser)await set(ref(db,"users/"+currentUser.uid),window.gameState);
+else localStorage.setItem("banan_amam_save",JSON.stringify(window.gameState));
+};
+async function loadPlayerData(uid){
+const snap=await get(ref(db,"users/"+uid));
+if(snap.exists()){
+window.gameState=Object.assign({},window.defaultState,snap.val());
+if(!Array.isArray(window.gameState.inventory))window.gameState.inventory=[];
+if(!window.gameState.claimedFree)window.gameState.claimedFree={};
+if(!window.gameState.claimedPaid)window.gameState.claimedPaid={};
+}else{window.gameState=JSON.parse(JSON.stringify(window.defaultState));await window.savePlayerData();}
+window.renderAll();
+}
+function loadLocalFallback(){
+const raw=localStorage.getItem("banan_amam_save");
+if(raw){window.gameState=Object.assign({},window.defaultState,JSON.parse(raw));if(!Array.isArray(window.gameState.inventory))window.gameState.inventory=[];}
+else window.gameState=JSON.parse(JSON.stringify(window.defaultState));
+window.renderAll();
+}
+</script>
+<script>
+const audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+function playWinSound(){
+if(audioCtx.state==='suspended')audioCtx.resume();
+[523.25,659.25,783.99,1046.5].forEach((f,i)=>{
+const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='triangle';
+o.frequency.setValueAtTime(f,audioCtx.currentTime+i*.09);g.gain.setValueAtTime(.18,audioCtx.currentTime+i*.09);
+g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+i*.09+.45);o.connect(g);g.connect(audioCtx.destination);
+o.start(audioCtx.currentTime+i*.09);o.stop(audioCtx.currentTime+i*.09+.45);
+});
+}
+function playTickSound(){
+if(audioCtx.state==='suspended')audioCtx.resume();
+const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(600,audioCtx.currentTime);
+g.gain.setValueAtTime(.05,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.04);
+o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.04);
+}
+const ITEMS={
+candy:{id:'candy',name:'Конфета',price:200,icon:'🍬'},cap:{id:'cap',name:'Колпачок',price:200,icon:'🧢'},
+eraser:{id:'eraser',name:'Ластик',price:300,icon:'🧼'},pencil:{id:'pencil',name:'Карандаш',price:400,icon:'✏️'},
+clay:{id:'clay',name:'Пластилин',price:400,icon:'🎨'},sharpener:{id:'sharpener',name:'Точилка',price:600,icon:'🔪'},
+pen:{id:'pen',name:'Ручка',price:5000,icon:'🖊️'},calculator:{id:'calculator',name:'Калькулятор',price:5000,icon:'🧮'},
+starbanana:{id:'starbanana',name:'Звёздный банан',price:2500,icon:'🌟',rare:true}
+};
+const CASES=[
+{id:'daily',name:'Ежедневный кейс (Раз в день)',price:0,icon:'🎁',isDaily:true,drops:[
+{type:'am',amount:10,label:'10 Амов',icon:'🍌',weight:60},{type:'am',amount:20,label:'20 Амов',icon:'🍌',weight:30},
+{type:'am',amount:30,label:'30 Амов',icon:'💰',weight:10},{type:'am',amount:100,label:'100 Амов',icon:'💎',weight:1,rare:true}
+]},
+{id:'meloch',name:'Мелочь',price:20,icon:'🪙',drops:[
+{type:'nothing',label:'Ничего',icon:'💨',weight:55},{type:'item',itemId:'pencil',label:'Карандаш',icon:'✏️',weight:20},
+{type:'item',itemId:'candy',label:'Конфета',icon:'🍬',weight:20},{type:'item',itemId:'pen',label:'Ручка',icon:'🖊️',weight:5,rare:true},
+{type:'item',itemId:'sharpener',label:'Точилка',icon:'🔪',weight:1,rare:true}
+]},
+{id:'pomoyka',name:'Помойка',price:35,icon:'🗑️',drops:[
+{type:'nothing',label:'Ничего',icon:'💨',weight:30},{type:'am',amount:10,label:'10 Амов',icon:'🍌',weight:50},
+{type:'item',itemId:'pencil',label:'Карандаш',icon:'✏️',weight:30},{type:'item',itemId:'clay',label:'Пластилин',icon:'🎨',weight:10}
+]},
+{id:'candy_case',name:'Конфетный',price:40,icon:'🍭',drops:[
+{type:'nothing',label:'Ничего',icon:'💨',weight:35},{type:'am',amount:25,label:'25 Амов',icon:'🍌',weight:30},
+{type:'item',itemId:'candy',label:'Конфета',icon:'🍬',weight:25},{type:'item',itemId:'clay',label:'Пластилин',icon:'🎨',weight:10}
+]},
+{id:'am_case',name:'Амовый',price:50,icon:'🍌',drops:[
+{type:'am',amount:30,label:'30 Амов',icon:'🍌',weight:40},{type:'am',amount:60,label:'60 Амов',icon:'🍌',weight:30},
+{type:'am',amount:120,label:'120 Амов',icon:'💰',weight:10},{type:'item',itemId:'starbanana',label:'Звёздный банан',icon:'🌟',weight:1,rare:true}
+]},
+{id:'standoff',name:'Стендофф',price:200,icon:'🔫',drops:[
+{type:'gold',amount:2,label:'2 Голды',icon:'🪙',weight:40},{type:'gold',amount:4,label:'4 Голды',icon:'🪙',weight:30},
+{type:'gold',amount:8,label:'8 Голды',icon:'🪙',weight:10},{type:'gold',amount:20,label:'20 Голды',icon:'👑',weight:1,rare:true}
+]},
+{id:'bogach',name:'Богач',price:400,icon:'💎',drops:[
+{type:'nothing',label:'Ничего',icon:'💨',weight:10},{type:'item',itemId:'pencil',label:'Карандаш',icon:'✏️',weight:40},
+{type:'item',itemId:'pen',label:'Ручка',icon:'🖊️',weight:20,rare:true},{type:'premium',label:'Премиум статус',icon:'👑',weight:30,rare:true},
+{type:'item',itemId:'starbanana',label:'Звёздный банан',icon:'🌟',weight:30,rare:true}
+]}
+];
+const PASS_STEPS=Array.from({length:30},(_,i)=>{
+const lvl=i+1;
+let freeReward={type:'am',amount:5+((lvl*7)%16),label:`${5+((lvl*7)%16)} Амов`,icon:'🍌'};
+let paidReward={type:'am',amount:20+((lvl*23)%81),label:`${20+((lvl*23)%81)} Амов`,icon:'💰'};
+if(lvl===15){freeReward={type:'badge_silver',label:'Серебряный значок',icon:'🥈'};paidReward={type:'badge_gold',label:'Золотой значок',icon:'🥇'};}
+if(lvl===30){freeReward={type:'item',itemId:'pencil',label:'Карандаш',icon:'✏️'};paidReward={type:'item',itemId:'pen',label:'Ручка',icon:'🖊️'};}
+return{lvl,freeReward,paidReward};
+});
+window.defaultState={am:10,gold:0,wins:0,hasPremium:false,hasPremiumBanana:false,silverBadge:false,goldBadge:false,hasPaidPass:false,lastDailyTime:0,inventory:[],claimedFree:{},claimedPaid:{}};
+window.gameState=JSON.parse(JSON.stringify(window.defaultState));
+let sourceMode='am',sourceInvIndex=-1,betAmAmount=10,targetKeyIndex=0,isSpinning=false,currentRotation=0;
+const targetKeys=Object.keys(ITEMS);
+function showToast(t){const el=document.getElementById("toast");el.innerText=t;el.style.display="block";clearTimeout(window.tt);window.tt=setTimeout(()=>el.style.display="none",2500);}
+const getDisc=()=>window.gameState.hasPremiumBanana?.8:1;
+const getLuck=()=>(window.gameState.hasPremium?5:0)+(window.gameState.hasPremiumBanana?5:0);
+window.switchTab=(t,b)=>{document.querySelectorAll('.tab-content').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));document.getElementById('tab-'+t).classList.add('active');b.classList.add('active');window.renderAll();};
+window.updateBetSlider=v=>{betAmAmount=parseInt(v,10);document.getElementById("bet-slider-val").innerText=betAmAmount;updateUpgraderUI();};
+window.cycleSourceItem=()=>{
+if(isSpinning)return;
+if(!window.gameState.inventory.length){sourceMode='am';showToast("Инвентарь пуст — ставим Амами!");updateUpgraderUI();return;}
+if(sourceMode==='am'){sourceMode='item';sourceInvIndex=0;}
+else{sourceInvIndex++;if(sourceInvIndex>=window.gameState.inventory.length){sourceMode='am';sourceInvIndex=-1;}}
+updateUpgraderUI();
+};
+window.cycleTargetItem=()=>{if(!isSpinning){targetKeyIndex=(targetKeyIndex+1)%targetKeys.length;updateUpgraderUI();}};
+function getUpgChance(){
+const tgt=ITEMS[targetKeys[targetKeyIndex]];
+let srcVal=betAmAmount;
+if(sourceMode==='item'&&window.gameState.inventory[sourceInvIndex])srcVal=ITEMS[window.gameState.inventory[sourceInvIndex]].price;
+return Math.min(90,Math.max(1,Math.round((srcVal/tgt.price)*85+getLuck())));
+}
+function updateUpgraderUI(){
+const tgt=ITEMS[targetKeys[targetKeyIndex]];
+document.getElementById("right-icon").innerText=tgt.icon;document.getElementById("right-title").innerText=tgt.name;document.getElementById("right-val").innerText=tgt.price+" Амов";
+if(sourceMode==='am'||!window.gameState.inventory[sourceInvIndex]){
+sourceMode='am';document.getElementById("left-icon").innerText="🍌";document.getElementById("left-title").innerText="Ставка Амами";
+document.getElementById("left-val").innerText=betAmAmount+" Амов";document.getElementById("am-bet-control").style.display="block";
+}else{
+
+const it=ITEMS[window.gameState.inventory[sourceInvIndex]];document.getElementById("left-icon").innerText=it.icon;
+document.getElementById("left-title").innerText=it.name;document.getElementById("left-val").innerText=it.price+" Амов";
+document.getElementById("am-bet-control").style.display="none";
+}
+const ch=getUpgChance();document.getElementById("upg-chance-display").innerText=ch+"%";
+document.getElementById("upg-luck-tag").innerText=getLuck()>0?`+${getLuck()}% удача!`:"";
+document.getElementById("upg-wheel").style.background=`conic-gradient(var(--cyan) 0% ${ch}%,#1c2547 ${ch}% 100%)`;
+}
+window.startUpgrade=async()=>{
+if(isSpinning)return;
+const tKey=targetKeys[targetKeyIndex],tgt=ITEMS[tKey];
+if(sourceMode==='am'){if(window.gameState.am<betAmAmount){showToast("Не хватает Амов!");return;}window.gameState.am-=betAmAmount;}
+else{if(!window.gameState.inventory[sourceInvIndex])return;window.gameState.inventory.splice(sourceInvIndex,1);sourceMode='am';sourceInvIndex=-1;}
+isSpinning=true;document.getElementById("btn-upgrade").disabled=true;window.renderAll();
+const ch=getUpgChance(),win=Math.random()*100<ch,sec=(ch/100)*360;
+const stop=win?(Math.random()*(sec-4)+2):(sec+Math.random()*(360-sec-4)+2);
+currentRotation+=1800+((360-stop-(currentRotation%360)+360)%360);
+document.getElementById("upg-wheel").style.transform=`rotate(${currentRotation}deg)`;
+setTimeout(async()=>{
+isSpinning=false;document.getElementById("btn-upgrade").disabled=false;
+if(win){playWinSound();window.gameState.inventory.push(tKey);window.gameState.wins++;showToast(`🎉 ПОБЕДА! Выпал предмет: ${tgt.name}!`);}
+else showToast("😢 Не повезло!");
+await window.savePlayerData();window.renderAll();
+},3300);
+};
+function pickDrop(drops){
+let r=Math.random()*drops.reduce((s,d)=>s+d.weight,0);
+for(const d of drops){if(r<d.weight)return d;r-=d.weight;}return drops[0];
+}
+function getDailyWait(){
+const diff=86400000-(Date.now()-(window.gameState.lastDailyTime||0));
+if(diff<=0)return null;
+return `${Math.floor(diff/3600000)}ч ${Math.floor((diff/60000)%60)}м`;
+}
+window.openCase=async(id,free=false)=>{
+const c=CASES.find(x=>x.id===id);if(!c)return;
+if(c.isDaily){const w=getDailyWait();if(w){showToast(`Доступно раз в день! Ждать: ${w}`);return;}window.gameState.lastDailyTime=Date.now();}
+else if(!free){const p=Math.round(c.price*getDisc());if(window.gameState.am<p){showToast("Не хватает Амов!");return;}window.gameState.am-=p;}
+await window.savePlayerData();window.renderAll();
+const win=pickDrop(c.drops),tr=document.getElementById("roulette-track");
+tr.innerHTML="";tr.style.transition="none";tr.style.transform="translateX(0px)";
+for(let i=0;i<42;i++){
+const d=(i===34)?win:pickDrop(c.drops),el=document.createElement("div");
+el.className="roulette-card"+(d.rare?" rare":"");
+el.innerHTML=`<div style="font-size:32px">${d.icon}</div><div style="font-size:11px;font-weight:700;margin-top:6px">${d.label}</div>`;
+tr.appendChild(el);
+}
+document.getElementById("modal-case-title").innerText=c.name;document.getElementById("case-result-box").innerHTML="";
+document.getElementById("btn-close-case").style.display="none";document.getElementById("case-modal").style.display="flex";
+let tk=0;const ti=setInterval(()=>{playTickSound();if(++tk>24)clearInterval(ti);},130);
+requestAnimationFrame(()=>requestAnimationFrame(()=>{
+const shift=(34*118)+59-(document.querySelector(".roulette-window").offsetWidth/2)+(Math.random()-.5)*60;
+tr.style.transition="transform 3.6s cubic-bezier(.1,.85,.15,1)";tr.style.transform=`translateX(-${shift}px)`;
+}));
+setTimeout(async()=>{
+if(win.type==='am')window.gameState.am+=win.amount;
+if(win.type==='gold')window.gameState.gold+=win.amount;
+if(win.type==='item')window.gameState.inventory.push(win.itemId);
+if(win.type==='premium')window.gameState.hasPremium=true;
+playWinSound();
+document.getElementById("case-result-box").innerHTML=`<div style="font-size:38px">${win.icon}</div><div style="font-size:18px;font-weight:800;color:var(--cyan)">Выпало: ${win.label}!</div>`;
+document.getElementById("btn-close-case").style.display="inline-block";
+await window.savePlayerData();window.renderAll();
+},3800);
+};
+window.closeCaseModal=()=>document.getElementById("case-modal").style.display="none";
+window.buyShopItem=async k=>{
+const it=ITEMS[k],p=Math.round(it.price*getDisc());
+if(window.gameState.am<p){showToast("Не хватает Амов!");return;}
+window.gameState.am-=p;window.gameState.inventory.push(k);playWinSound();showToast(`Куплено: ${it.name}!`);
+await window.savePlayerData();window.renderAll();
+};
+window.buyPremium=async()=>{
+if(window.gameState.hasPremium){showToast("Уже куплено!");return;}
+const p=Math.round(500*getDisc());if(window.gameState.am<p){showToast("Не хватает Амов!");return;}
+window.gameState.am-=p;window.gameState.hasPremium=true;playWinSound();showToast("👑 Премиум активирован!");
+await window.savePlayerData();window.renderAll();
+};
+window.buyPremiumBanana=async()=>{
+if(window.gameState.hasPremiumBanana){showToast("Уже куплено!");return;}
+if(window.gameState.am<700){showToast("Нужно 700 Амов!");return;}
+window.gameState.am-=700;window.gameState.hasPremiumBanana=true;playWinSound();
+const paid=CASES.filter(c=>!c.isDaily),rnd=paid[Math.floor(Math.random()*paid.length)];
+showToast(`🍌 Премиум Банан куплен! Бонус-кейс: ${rnd.name}!`);
+await window.savePlayerData();window.renderAll();
+setTimeout(()=>window.openCase(rnd.id,true),800);
+};
+window.sellInventoryItem=async idx=>{
+const it=ITEMS[window.gameState.inventory[idx]];if(!it)return;
+const pay=Math.round(it.price*.65);window.gameState.inventory.splice(idx,1);window.gameState.am+=pay;
+showToast(`Продано за ${pay} Амов (-35%)`);await window.savePlayerData();window.renderAll();
+};
+function updateSummerTimer(){
+const now=new Date(),m=now.getMonth(),sum=(m===5||m===6||m===7);
+document.getElementById("pass-active-container").style.display=sum?"block":"none";
+document.getElementById("pass-ended-msg").style.display=sum?"none":"block";
+if(!sum)return;
+const diff=new Date(now.getFullYear(),8,1)-now;
+document.getElementById("summer-timer").innerText=`До конца лета: ${Math.floor(diff/86400000)}д ${Math.floor((diff/3600000)%24)}ч`;
+}
+window.buyPaidPass=async()=>{
+if(window.gameState.hasPaidPass)return;
+const p=Math.round(3000*getDisc());if(window.gameState.am<p){showToast(`Нужно ${p} Амов!`);return;}
+window.gameState.am-=p;window.gameState.hasPaidPass=true;playWinSound();showToast("👑 Платный Пасс куплен!");
+await window.savePlayerData();window.renderAll();
+};
+window.claimPassLevel=async lvl=>{
+if(lvl>Math.floor(window.gameState.wins/20)){showToast(`Нужно ${lvl*20} побед!`);return;}
+const st=PASS_STEPS[lvl-1];let ok=false;
+const give=r=>{if(r.type==='am')window.gameState.am+=r.amount;if(r.type==='item')window.gameState.inventory.push(r.itemId);if(r.type==='badge_silver')window.gameState.silverBadge=true;if(r.type==='badge_gold')window.gameState.goldBadge=true;};
+if(!window.gameState.claimedFree[lvl]){window.gameState.claimedFree[lvl]=true;give(st.freeReward);ok=true;}
+if(window.gameState.hasPaidPass&&!window.gameState.claimedPaid[lvl]){window.gameState.claimedPaid[lvl]=true;give(st.paidReward);ok=true;}
+if(ok){playWinSound();showToast(`🎁 Награда ${lvl} этапа получена!`);await window.savePlayerData();window.renderAll();}
+else showToast("Уже забрано!");
+};
+window.renderAll=function(){
+document.getElementById("bal-am").innerText=window.gameState.am;
+document.getElementById("bal-gold").innerText=window.gameState.gold;
+document.getElementById("wins-count").innerText=window.gameState.wins;
+document.getElementById("profile-chip").classList.toggle("premium-frame",!!window.gameState.hasPremium);
+let bg="";if(window.gameState.hasPremium)bg+="👑 ";if(window.gameState.hasPremiumBanana)bg+="🍌 ";if(window.gameState.silverBadge)bg+="🥈 ";if(window.gameState.goldBadge)bg+="🥇 ";
+document.getElementById("user-badges").innerText=bg||"Новичок";
+updateUpgraderUI();
+const cl=document.getElementById("cases-list");cl.innerHTML="";const d=getDisc();
+CASES.forEach(c=>{
+const p=Math.round(c.price*d),pr=c.drops.map(x=>`${x.icon} ${x.label} (${x.weight}%)`).join(" • ");
+let bt=p+' Амов',dis=false;
+if(c.isDaily){const w=getDailyWait();if(w){bt='⏳ '+w;dis=true;}else bt='БЕСПЛАТНО';}
+cl.innerHTML+=`<div class="card-item"><div class="card-left"><div class="item-icon">${c.icon}</div><div><div style="font-weight:800;font-size:15px">${c.name}</div><div style="font-size:11px;color:var(--muted);margin-top:3px">${pr}</div></div></div><button class="buy-btn ${c.isDaily?'gold-style':''}" ${dis?'disabled':''} onclick="openCase('${c.id}')">${bt}</button></div>`;
+});
+const sl=document.getElementById("shop-list");sl.innerHTML="";
+document.getElementById("discount-badge").innerText=window.gameState.hasPremiumBanana?"Скидка 20%!":"";
+sl.innerHTML+=`<div class="card-item" style="border-color:var(--gold)"><div class="card-left"><div class="item-icon">🍌✨</div><div><div style="font-weight:800;color:var(--gold)">Премиум Банан</div><div style="font-size:11px;color:var(--muted)">Скидка 20% + 5% удачи + 1 случайный кейс!</div></div></div><button class="buy-btn gold-style" onclick="buyPremiumBanana()">${window.gameState.hasPremiumBanana?'КУПЛЕНО':'700 Амов'}</button></div>`;
+sl.innerHTML+=`<div class="card-item" style="border-color:var(--purp)"><div class="card-left"><div class="item-icon">👑</div><div><div style="font-weight:800;color:#e0aaff">Премиум Статус</div><div style="font-size:11px;color:var(--muted)">Рамка, значок и +5% удачи</div></div></div><button class="buy-btn" onclick="buyPremium()">${window.gameState.hasPremium?'АКТИВЕН':Math.round(500*d)+' Амов'}</button></div>`;
+['candy','cap','eraser','pencil','clay','sharpener','pen','calculator'].forEach(k=>{
+const it=ITEMS[k];
+sl.innerHTML+=`<div class="card-item"><div class="card-left"><div class="item-icon">${it.icon}</div><div><div style="font-weight:700">${it.name}</div><div style="font-size:11px;color:var(--muted)">Для инвентаря и апгрейда</div></div></div><button class="buy-btn" onclick="buyShopItem('${k}')">${Math.round(it.price*d)} Амов</button></div>`;
+});
+const ig=document.getElementById("inv-grid");ig.innerHTML="";
+if(!window.gameState.inventory.length)ig.innerHTML=`<p style="grid-column:1/-1;text-align:center;color:var(--muted);padding:30px">Инвентарь пуст</p>`;
+else window.gameState.inventory.forEach((id,i)=>{const it=ITEMS[id];if(it)ig.innerHTML+=`<div class="inv-card"><div style="font-size:34px">${it.icon}</div><div style="font-weight:700;font-size:14px">${it.name}</div><div style="font-size:11px;color:var(--cyan)">${it.price} Амов</div><button class="sell-btn" onclick="sellInventoryItem(${i})">Продать за ${Math.round(it.price*.65)} (-35%)</button></div>`;});
+updateSummerTimer();
+const unl=Math.floor(window.gameState.wins/20);
+document.getElementById("pass-wins-info").innerText=`${window.gameState.wins} (${Math.min(30,unl)}/30)`;
+const bp=document.getElementById("btn-buy-pass");
+bp.disabled=!!window.gameState.hasPaidPass;
+bp.innerText=window.gameState.hasPaidPass?"👑 Платный Пасс активен":`👑 Купить Платный Пасс за ${Math.round(3000*d)} Амов`;
+const pt=document.getElementById("pass-track");pt.innerHTML="";
+PASS_STEPS.forEach(s=>{
+const ok=s.lvl<=unl,fd=!!window.gameState.claimedFree[s.lvl],pd=!!window.gameState.claimedPaid[s.lvl];
+pt.innerHTML+=`<div class="pass-step-col ${ok?'unlocked':''}"><div style="font-weight:800;font-size:13px">Этап ${s.lvl} ${ok?'🔓':'🔒'}</div><div class="pass-reward-box"><div style="font-size:10px;color:var(--muted)">Бесплатно</div><div style="font-size:20px">${s.freeReward.icon}</div><div style="font-weight:700">${s.freeReward.label}</div><div style="font-size:10px;color:var(--green)">${fd?'✅':''}</div></div><div class="pass-reward-box paid-track"><div style="font-size:10px;color:var(--gold)">Платный</div><div style="font-size:20px">${s.paidReward.icon}</div><div style="font-weight:700">${s.paidReward.label}</div><div style="font-size:10px;color:var(--gold)">${pd?'✅':(!window.gameState.hasPaidPass?'🔒':'')}</div></div><button class="buy-btn" style="padding:6px;font-size:11px" onclick="claimPassLevel(${s.lvl})">${ok?'ЗАБРАТЬ':(s.lvl*20)+' побед'}</button></div>`;
+});
+};
+window.renderAll();
+</script>
+</body>
+</html>
